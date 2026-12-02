@@ -49,11 +49,10 @@ input[type=range]{width:100%;accent-color:#E8B86A}
     <div class="panel">
       <p class="lbl mb-3">2 · Preços e tamanhos</p>
       <div class="grid grid-cols-2 gap-3">
-        <label class="text-xs font-bold">Preço De<input id="de" class="in mt-1" inputmode="decimal" value="R$ 199,90"></label>
-        <label class="text-xs font-bold">Preço Por<input id="po" class="in mt-1" inputmode="decimal" value="R$ 59,90"></label>
+        <label class="text-xs font-bold col-span-2">Preço<input id="po" class="in mt-1" inputmode="decimal" value="R$ 59,90"></label>
         <label class="text-xs font-bold col-span-2">Tamanhos (opcional)<input id="tam" class="in mt-1" value="" placeholder="P, M, G, GG" maxlength="40"></label>
       </div>
-      <p class="text-xs mt-2" style="color:#9FB0C8">Digite só os números (59,90) e o "R$" entra sozinho. Deixe o campo De vazio para ocultar o preço riscado. Tamanhos aparecem numa linha acima da frase final, separados por vírgula (até 8).</p>
+      <p class="text-xs mt-2" style="color:#9FB0C8">Digite só os números (59,90) e o "R$" entra sozinho. Tamanhos aparecem numa linha acima da frase final, separados por vírgula (até 8).</p>
     </div>
 
     <div class="panel">
@@ -113,15 +112,15 @@ function draw(){
  if(selo){g.font=`700 30px ${F}`;const w=Math.min(420,g.measureText(selo).width+56);g.fillStyle=RD;g.beginPath();g.roundRect(956-w,134,w,64,32);g.fill();FT(selo,956-w/2,177,w-40,30,IC,700,'center')}
  FT($('#datas').value.toUpperCase(),124,352,820,28,IC,700);
  if($('#brk').checked){brackets(W.x,W.y,W.w,W.h);star(962,446,22)}
- const de=price($('#de').value),po=price($('#po').value);
- if(de){const t='DE '+de;T(t,124,1530,34,MU,500);g.fillStyle=MU;g.fillRect(124,1517,g.measureText(t).width,3)}
- if(po){g.fillStyle=RD;g.beginPath();g.roundRect(124,1562,164,74,4);g.fill();T('POR',206,1614,40,IC,700,'center');FT(po,324,1640,640,150,IC,800)}
+ const po=price($('#po').value);
+ 
+ if(po){FT(po,124,1640,832,170,IC,800)}
  const tg=$('#tag').value.trim();let tw=0;
  const hasT=!!($('#tam').value||'').trim();if(tg){T(tg,124,hasT?1826:1796,54,IC,300);tw=g.measureText(tg).width}
  const tm=($('#tam').value||'').toUpperCase().split(/[,;/•\s]+/).filter(Boolean).slice(0,8);
  if(tm.length){const room=832;let tot=0;const items=[];g.font=`700 30px ${F}`;for(const s of tm){const w=Math.max(56,g.measureText(s).width+28);if(tot+w>room)break;items.push([s,w]);tot+=w+12}
   let x=124;for(const [s,w] of items){g.lineWidth=3;g.strokeStyle=IC;g.strokeRect(x+1.5,1678,w-3,52);T(s,x+w/2,1715,30,IC,700,'center');x+=w+12}}
- try{localStorage.setItem('eu-natal2',JSON.stringify({de:$('#de').value,po:$('#po').value,selo:$('#selo').value,datas:$('#datas').value,tam:$('#tam').value,tag:$('#tag').value}))}catch(e){}
+ try{localStorage.setItem('eu-natal2',JSON.stringify({po:$('#po').value,selo:$('#selo').value,datas:$('#datas').value,tam:$('#tam').value,tag:$('#tag').value}))}catch(e){}
 }
 const msg=t=>{$('#msg').textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>$('#msg').textContent='',6000)};
 function load(f,cb){if(!f)return;const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{cb(i);URL.revokeObjectURL(u)};i.onerror=()=>msg('Não consegui abrir essa imagem. Tente JPG ou PNG.');i.src=u}
@@ -131,7 +130,7 @@ $('#lx').onclick=()=>{logoImg=logoTint=null;draw()};
 $('#zoom').oninput=e=>{st.z=e.target.value/100;$('#zv').textContent=e.target.value+'%';draw()};
 $('#ctr').onclick=()=>{st.dx=st.dy=0;draw()};
 $('#rm').onclick=()=>{st.img=null;$('#file').value='';draw()};
-['#de','#po','#selo','#datas','#tag','#brk','#tam'].forEach(i=>$(i).oninput=draw);
+['#po','#selo','#datas','#tag','#brk','#tam'].forEach(i=>$(i).oninput=draw);
 $('#zs').onchange=e=>$('#app').classList.toggle('showsz',e.target.checked);
 const pts=new Map();
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);cv.style.cursor='grabbing'};
@@ -146,7 +145,7 @@ $('#vw').onclick=view;$('#mx').onclick=()=>$('#m').style.display='none';
 $('#dl').onclick=async()=>{try{const d=window.claude&&await window.claude.use('downloads');if(!d){msg('Download indisponível aqui. Abri a imagem: segure e salve.');view();return}
  cv.toBlob(async b=>{try{await d.save({filename:'story-natal-provador.png',data:b});msg('Pronto! Se o arquivo não apareceu, confirme o download na janela.')}catch(e){msg('Não foi possível salvar. Abri a imagem: segure e salve.');view()}},'image/png')}catch(e){msg('Não foi possível salvar. Abri a imagem: segure e salve.');view()}};
 (async()=>{
- try{const s=JSON.parse(localStorage.getItem('eu-natal2')||'null');if(s)['de','po','selo','datas','tam','tag'].forEach(k=>{if(typeof s[k]==='string')$('#'+k).value=s[k]})}catch(e){}
+ try{const s=JSON.parse(localStorage.getItem('eu-natal2')||'null');if(s)['po','selo','datas','tam','tag'].forEach(k=>{if(typeof s[k]==='string')$('#'+k).value=s[k]})}catch(e){}
  draw();
  await Promise.race([Promise.all([document.fonts.load('800 100px Outfit'),document.fonts.load('700 40px Outfit'),document.fonts.load('500 40px Outfit'),document.fonts.load('300 40px Outfit')]),new Promise(r=>setTimeout(r,5000))]);
  draw();
